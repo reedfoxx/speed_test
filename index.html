@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Майстер швидкості</title>
+
+<style>
+:root {
+    --primary: #4f46e5;
+    --secondary: #9333ea;
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --tg-color: #0088cc;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top left, #e0e7ff, #f3e8ff);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--text);
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    width: 90%;
+    max-width: 420px;
+    padding: 35px;
+    border-radius: 30px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    margin-bottom: 80px;
+}
+
+.emoji-container {
+    background: #f1f5f9;
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 20px;
+    border-radius: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 45px;
+}
+
+.task {
+    margin: 20px 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    min-height: 100px;
+}
+
+b { color: var(--primary); }
+
+input {
+    padding: 15px;
+    font-size: 28px;
+    width: 160px;
+    text-align: center;
+    border-radius: 18px;
+    border: 3px solid #e2e8f0;
+    outline: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    transform: scale(1.05);
+}
+
+button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 18px;
+    border: none;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4);
+    transition: all 0.2s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.4);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 30px;
+    border-top: 2px solid #f1f5f9;
+    padding-top: 20px;
+}
+
+.stat-label { font-size: 13px; color: #64748b; text-transform: uppercase; }
+.stat-value { display: block; font-size: 22px; font-weight: 800; }
+.timer-red { color: #ef4444; }
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 15px 0;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(5px);
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.tg-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 15px;
+    transition: color 0.3s ease;
+}
+
+.tg-link:hover {
+    color: var(--tg-color);
+}
+
+.tg-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    fill: var(--tg-color);
+    transition: transform 0.3s ease;
+}
+
+.tg-link:hover .tg-icon {
+    transform: rotate(-15deg) scale(1.2);
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.animate { animation: slideIn 0.4s ease-out; }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="game">
+    <div class="emoji-container">
+        <span id="emoji">🚗</span>
+    </div>
+    
+    <div class="task animate" id="task"></div>
+
+    <input type="number" id="answer" placeholder="?" autocomplete="off">
+
+    <button onclick="checkAnswer()">Перевірити результат</button>
+
+    <div class="stats-grid">
+        <div>
+            <span class="stat-label">⏱️ Час</span>
+            <span class="stat-value timer-red" id="time">10:00</span>
+        </div>
+        <div>
+            <span class="stat-label">⭐ Бали</span>
+            <span class="stat-value" id="score">0</span>
+        </div>
+    </div>
+</div>
+
+<div class="card" id="result" style="display:none;">
+    <h2 style="font-size: 24px;">🏁 Фініш!</h2>
+    <div id="summary" style="text-align: left; margin: 25px 0; line-height: 2;"></div>
+    <button onclick="location.reload()">🔄 Спробувати ще раз</button>
+</div>
+
+<footer>
+    <a href="https://t.me/movoznayko" target="_blank" class="tg-link">
+        <svg class="tg-icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.11.02-1.93 1.23-5.46 3.62-.51.35-.98.53-1.39.51-.46-.01-1.33-.26-1.98-.48-.8-.27-1.43-.42-1.37-.89.03-.25.38-.51 1.03-.78 4.04-1.76 6.74-2.92 8.09-3.48 3.85-1.6 4.64-1.88 5.17-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.02.07-.02.13-.03.22z"/>
+        </svg>
+        Більше цікавого в Movoznayko
+    </a>
+</footer>
+
+<script>
+const transports = [
+    {emoji:"🏃", name:"Пішохід", minV: 4, maxV: 6},
+    {emoji:"🚲", name:"Велосипедист", minV: 15, maxV: 25},
+    {emoji:"🛴", name:"Самокат", minV: 10, maxV: 20},
+    {emoji:"🚗", name:"Автомобіль", minV: 60, maxV: 110},
+    {emoji:"🚌", name:"Автобус", minV: 40, maxV: 70},
+    {emoji:"🚆", name:"Поїзд", minV: 80, maxV: 160},
+    {emoji:"✈️", name:"Літак", minV: 700, maxV: 900}
+];
+
+let score = 0, total = 0, correct = 0, currentAnswer = 0, timeLeft = 600;
+
+function startTimer() {
+    setInterval(() => {
+        if (timeLeft <= 0) return;
+        timeLeft--;
+        const min = Math.floor(timeLeft / 60);
+        const sec = timeLeft % 60;
+        document.getElementById("time").textContent = `${min}:${sec.toString().padStart(2,"0")}`;
+        if (timeLeft === 0) endGame();
+    }, 1000);
+}
+
+function generateTask() {
+    const taskEl = document.getElementById("task");
+    taskEl.classList.remove('animate');
+    void taskEl.offsetWidth; 
+    taskEl.classList.add('animate');
+
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+
+    const tr = transports[Math.floor(Math.random()*transports.length)];
+    document.getElementById("emoji").textContent = tr.emoji;
+
+    let v = Math.floor(Math.random() * (tr.maxV - tr.minV + 1)) + tr.minV;
+    let t = (tr.minV > 500) ? Math.floor(Math.random() * 3) + 1 : Math.floor(Math.random() * 4) + 2;
+    let s = v * t;
+
+    const mode = ["S", "v", "t"][Math.floor(Math.random() * 3)];
+    if (mode === "S") {
+        currentAnswer = s;
+        taskEl.innerHTML = `${tr.name} рухається зі швидкістю <b>${v} км/год</b> протягом <b>${t} год</b>. Яка відстань (<b>S</b>)?`;
+    } else if (mode === "v") {
+        currentAnswer = v;
+        taskEl.innerHTML = `${tr.name} подолав <b>${s} км</b> за <b>${t} год</b>. Яка була його швидкість (<b>v</b>)?`;
+    } else {
+        currentAnswer = t;
+        taskEl.innerHTML = `${tr.name} рухається зі швидкістю <b>${v} км/год</b> і подолав <b>${s} км</b>. Скільки часу (<b>t</b>) це зайняло?`;
+    }
+}
+
+function checkAnswer() {
+    const input = document.getElementById("answer");
+    if (input.value === "") return;
+    if (Number(input.value) === currentAnswer) { score += 10; correct++; }
+    total++;
+    document.getElementById("score").textContent = score;
+    generateTask();
+}
+
+document.getElementById("answer").addEventListener("keyup", (e) => { if (e.key === "Enter") checkAnswer(); });
+
+function endGame() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    const accuracy = total ? Math.round((correct/total)*100) : 0;
+    document.getElementById("summary").innerHTML = `⭐ Бали: <b>${score}</b><br>✅ Вірно: <b>${correct}/${total}</b><br>🎯 Точність: <b>${accuracy}%</b>`;
+}
+
+startTimer();
+generateTask();
+</script>
+
+</body>
+</html>
+
